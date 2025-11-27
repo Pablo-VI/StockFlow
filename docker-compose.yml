@@ -1,17 +1,19 @@
 services:
+  # 1. Base de Datos (Igual que antes)
   db:
     image: postgres:16-alpine
     container_name: stockflow_db
     restart: always
     ports:
-      - "5433:5432"
+      - "5433:5432" # Puerto externo 5433 para que no choque con tu PC
     environment:
-      POSTGRES_USER: admin # Usuario maestro
-      POSTGRES_PASSWORD: adminpassword # Contraseña maestra (¡no usar en prod real!)
-      POSTGRES_DB: stockflow # Nombre de la base de datos a crear
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+      POSTGRES_DB: stockflow
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  # 2. pgAdmin (Igual que antes)
   pgadmin:
     image: dpage/pgadmin4
     container_name: stockflow_pgadmin
@@ -23,6 +25,29 @@ services:
       PGADMIN_DEFAULT_PASSWORD: adminpassword
     depends_on:
       - db
+
+  # 3. BACKEND (Nuevo)
+  backend:
+    build: ./server
+    container_name: stockflow_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      # ¡OJO! Aquí usamos "db" en vez de localhost porque estamos dentro de Docker
+      DATABASE_URL: "postgresql://admin:adminpassword@db:5432/stockflow?schema=public"
+    depends_on:
+      - db
+
+  # 4. FRONTEND (Nuevo)
+  frontend:
+    build: ./client
+    container_name: stockflow_frontend
+    restart: always
+    ports:
+      - "80:80" # Entraremos por http://localhost (sin puerto)
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
