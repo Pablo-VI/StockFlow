@@ -4,7 +4,7 @@ services:
     container_name: stockflow_db
     restart: always
     ports:
-      - "5432:5432"
+      - "5433:5432"
     environment:
       POSTGRES_USER: admin # Usuario maestro
       POSTGRES_PASSWORD: adminpassword # Contraseña maestra (¡no usar en prod real!)

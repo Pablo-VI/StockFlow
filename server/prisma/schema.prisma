@@ -1,0 +1,41 @@
+// server/prisma/schema.prisma
+
+generator client {
+provider = "prisma-client"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Modelo de Producto
+model Product {
+  id          Int      @id @default(autoincrement())
+  sku         String   @unique // Código único (ej: LAPTOP-001)
+  name        String
+  price       Float    // Usamos Float por simplicidad (en apps reales usa Decimal)
+  stock       Int      @default(0)
+  createdAt   DateTime @default(now())
+  
+  // Relación: Un producto tiene muchos movimientos
+  movements   StockMovement[]
+}
+
+// Modelo de Movimiento de Stock
+model StockMovement {
+  id        Int      @id @default(autoincrement())
+  type      MovementType
+  quantity  Int
+  date      DateTime @default(now())
+  
+  // Relación: Pertenecen a un producto
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+}
+
+// Enum para limitar los tipos de movimiento
+enum MovementType {
+  IN
+  OUT
+}
